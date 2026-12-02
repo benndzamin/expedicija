@@ -1,50 +1,59 @@
 import { supabase } from "../supabaseClient";
 
-export async function fetchPendingNajave() {
+export async function fetchNajaveByStatus(status) {
   const { data, error } = await supabase
     .from("announcements")
     .select("*")
-    .eq("status", "pending")
+    .eq("status", status)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
 }
 
-export async function izdajNalogZaNajavu(najava, currentUserId) {
-  const now = new Date().toISOString();
+export function fetchPendingNajave() {
+  return fetchNajaveByStatus("pending");
+}
 
-  const { error: updateError } = await supabase
+// Mijenja status najave samo ako je još u očekivanom (starom) statusu.
+// Istoriju statusa (announcement_status_history) upisuje trigger u bazi
+// (announcements_log_status_change) - klijent je ne smije i ne treba pisati.
+async function promijeniStatusNajave(najava, currentUserId, oldStatus, newStatus) {
+  const { data, error } = await supabase
     .from("announcements")
     .update({
-      status: "in_progress",
+      status: newStatus,
       last_status_changed_by: currentUserId,
-      last_status_changed_at: now,
+      last_status_changed_at: new Date().toISOString(),
     })
-    .eq("id", najava.id);
-  if (updateError) throw updateError;
-
-  const { error: historyError } = await supabase
-    .from("announcement_status_history")
-    .insert({
-      announcement_id: najava.id,
-      changed_by: currentUserId,
-      old_status: "pending",
-      new_status: "in_progress",
-    });
-  if (historyError) throw historyError;
+    .eq("id", najava.id)
+    .eq("status", oldStatus)
+    .select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Najava je u međuvremenu promijenila status");
+  }
 
   supabase.functions
     .invoke("send-status-push-notification", {
       body: {
         userId: najava.created_by,
         vrstaCementa: najava.vrsta_cementa,
-        oldStatus: "pending",
-        newStatus: "in_progress",
+        oldStatus,
+        newStatus,
       },
     })
     .catch((err) =>
       console.error("Slanje push notifikacije nije uspjelo:", err),
     );
+}
+
+export function izdajNalogZaNajavu(najava, currentUserId) {
+  return promijeniStatusNajave(najava, currentUserId, "pending", "in_progress");
+}
+
+// Štampa naloga: najava u toku utovara postaje završena.
+export function zavrsiNajavu(najava, currentUserId) {
+  return promijeniStatusNajave(najava, currentUserId, "in_progress", "completed");
 }
 
 export function mapNajavaToNalog(nalog, najava) {

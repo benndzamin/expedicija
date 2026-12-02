@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../supabaseClient";
-import { fetchPendingNajave } from "./najaveRepository";
+import { fetchNajaveByStatus } from "./najaveRepository";
 
-export function usePendingNajave(enabled) {
+export function useNajaveByStatus(status, enabled) {
   const [najave, setNajave] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -10,7 +10,7 @@ export function usePendingNajave(enabled) {
     if (!enabled) return;
 
     let cancelled = false;
-    fetchPendingNajave().then((data) => {
+    fetchNajaveByStatus(status).then((data) => {
       if (!cancelled) {
         setNajave(data);
         setLoaded(true);
@@ -18,7 +18,7 @@ export function usePendingNajave(enabled) {
     });
 
     const channel = supabase
-      .channel("announcements-pending")
+      .channel(`announcements-${status}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "announcements" },
@@ -28,7 +28,7 @@ export function usePendingNajave(enabled) {
               return prev.filter((n) => n.id !== payload.old.id);
             }
             const row = payload.new;
-            if (row.status !== "pending") {
+            if (row.status !== status) {
               return prev.filter((n) => n.id !== row.id);
             }
             const exists = prev.some((n) => n.id === row.id);
@@ -45,7 +45,11 @@ export function usePendingNajave(enabled) {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, [enabled]);
+  }, [status, enabled]);
 
   return { najave, loaded };
+}
+
+export function usePendingNajave(enabled) {
+  return useNajaveByStatus("pending", enabled);
 }

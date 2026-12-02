@@ -9,8 +9,12 @@ import NajavaConfirmModal from "./components/najave/NajavaConfirmModal";
 import Toast from "./components/ui/Toast";
 import { bootstrapSession } from "./lib/auth";
 import { getNalog } from "./data/nalogRepository";
-import { izdajNalogZaNajavu, mapNajavaToNalog } from "./data/najaveRepository";
-import { usePendingNajave } from "./data/usePendingNajave";
+import {
+  izdajNalogZaNajavu,
+  mapNajavaToNalog,
+  zavrsiNajavu,
+} from "./data/najaveRepository";
+import { useNajaveByStatus, usePendingNajave } from "./data/usePendingNajave";
 import { mapKupacToNalog } from "./data/kupciRepository";
 import { useKupciBezNajave } from "./data/useKupciBezNajave";
 import { formatDatumDanas } from "./lib/date";
@@ -42,8 +46,14 @@ export default function App() {
   const [hoverPreviewItem, setHoverPreviewItem] = useState(null);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
+  const [stampaModalOpen, setStampaModalOpen] = useState(false);
+  const [stampaTarget, setStampaTarget] = useState(null);
 
   const { najave: pendingNajave, loaded: najaveLoaded } = usePendingNajave(
+    authStatus === "ready",
+  );
+  const { najave: najaveUToku, loaded: najaveUTokuLoaded } = useNajaveByStatus(
+    "in_progress",
     authStatus === "ready",
   );
   const { kupci, loaded: kupciLoaded } = useKupciBezNajave(
@@ -161,6 +171,26 @@ export default function App() {
     }
   };
 
+  const handleSelectStampa = (najava) => {
+    setStampaModalOpen(false);
+    setStampaTarget(najava);
+  };
+
+  // Štampa: samo najava u toku utovara (in_progress) postaje završena.
+  const handleConfirmStampa = async (najava) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await zavrsiNajavu(najava, currentUser.id);
+      showToast("success", "Najava završena");
+      setStampaTarget(null);
+    } catch (err) {
+      showToast("error", "Greška: " + err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleRefreshNalog = () => {
     setSelectedNajava(null);
     setSelectedKupac(null);
@@ -211,6 +241,8 @@ export default function App() {
             !saving
           }
           saving={saving}
+          onStampa={() => setStampaModalOpen(true)}
+          stampaEnabled={authStatus === "ready" && !saving}
         />
       </div>
       <StatusBar />
@@ -229,6 +261,29 @@ export default function App() {
           najava={confirmTarget}
           onConfirm={handleConfirmNajava}
           onCancel={() => setConfirmTarget(null)}
+        />
+      )}
+
+      {stampaModalOpen && (
+        <NajaveListModal
+          najave={najaveUToku}
+          loaded={najaveUTokuLoaded}
+          onSelect={handleSelectStampa}
+          onClose={() => setStampaModalOpen(false)}
+          title="Najave u toku utovara"
+          emptyText="Nema najava u toku utovara."
+        />
+      )}
+
+      {stampaTarget && (
+        <NajavaConfirmModal
+          najava={stampaTarget}
+          onConfirm={handleConfirmStampa}
+          onCancel={() => setStampaTarget(null)}
+          title="Štampa naloga"
+          question="Štampati nalog i označiti najavu kao završenu?"
+          confirmLabel="Štampaj"
+          busy={saving}
         />
       )}
 

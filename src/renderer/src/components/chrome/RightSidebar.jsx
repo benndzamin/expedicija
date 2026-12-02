@@ -7,7 +7,13 @@ import { ICONS } from "../../icons";
 import ToolButton from "../ui/ToolButton";
 import Divider from "../ui/Divider";
 
-export default function RightSidebar({ onSnimi, snimiEnabled, saving }) {
+export default function RightSidebar({
+  onSnimi,
+  snimiEnabled,
+  saving,
+  onStampa,
+  stampaEnabled,
+}) {
   return (
     <div className="flex w-[152px] shrink-0 flex-col border-l border-win-border bg-win-sidebar">
       <div className="truncate border-b border-win-border px-2 py-1.5 text-[12px] font-bold text-win-text">
@@ -43,6 +49,15 @@ export default function RightSidebar({ onSnimi, snimiEnabled, saving }) {
                   ? "Prvo izaberite najavu (dugme NAJAVE)"
                   : undefined
               }
+            />
+          ) : item.key === "stampa" ? (
+            <ToolButton
+              key={item.key}
+              icon={ICONS[item.icon]}
+              label={item.label}
+              fullWidth
+              onClick={onStampa}
+              disabled={!stampaEnabled}
             />
           ) : (
             <ToolButton

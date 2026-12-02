@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 
-export default function NajaveListModal({ najave, loaded, onSelect, onClose }) {
+export default function NajaveListModal({
+  najave,
+  loaded,
+  onSelect,
+  onClose,
+  title = "Najave na čekanju",
+  emptyText = "Nema najava na čekanju.",
+}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -36,7 +43,7 @@ export default function NajaveListModal({ najave, loaded, onSelect, onClose }) {
       <div className="flex max-h-[85vh] w-full max-w-4xl flex-col border border-win-border-dark bg-win-panel shadow-lg">
         <div className="flex items-center justify-between border-b border-win-border-dark bg-win-select px-3 py-1.5">
           <span className="text-[12px] font-bold text-win-white">
-            Najave na čekanju
+            {title}
           </span>
           <button
             type="button"
@@ -83,7 +90,7 @@ export default function NajaveListModal({ najave, loaded, onSelect, onClose }) {
           ) : filtered.length === 0 ? (
             <div className="py-6 text-center text-[11px] text-win-text">
               {najave.length === 0
-                ? "Nema najava na čekanju."
+                ? emptyText
                 : "Nema najava koje odgovaraju pretrazi."}
             </div>
           ) : (

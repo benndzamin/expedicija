@@ -1,10 +1,18 @@
-export default function NajavaConfirmModal({ najava, onConfirm, onCancel }) {
+export default function NajavaConfirmModal({
+  najava,
+  onConfirm,
+  onCancel,
+  title = "Potvrda izdavanja naloga",
+  question = "Da li ste sigurni da želite izdati nalog za ovu najavu?",
+  confirmLabel = "OK",
+  busy = false,
+}) {
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-lg border border-win-border-dark bg-win-panel shadow-lg">
         <div className="border-b border-win-border-dark bg-win-select px-3 py-1.5">
           <span className="text-[12px] font-bold text-win-white">
-            Potvrda izdavanja naloga
+            {title}
           </span>
         </div>
 
@@ -25,13 +33,14 @@ export default function NajavaConfirmModal({ najava, onConfirm, onCancel }) {
           </dl>
 
           <p className="mt-3 text-[11px] text-win-text">
-            Da li ste sigurni da želite izdati nalog za ovu najavu?
+            {question}
           </p>
 
           <div className="mt-3 flex justify-end gap-2">
             <button
               type="button"
               onClick={onCancel}
+              disabled={busy}
               className="win-btn"
             >
               Odustani
@@ -39,9 +48,10 @@ export default function NajavaConfirmModal({ najava, onConfirm, onCancel }) {
             <button
               type="button"
               onClick={() => onConfirm(najava)}
-              className="border border-win-border bg-win-select px-3 py-0.5 text-[11px] font-bold text-win-white hover:opacity-90"
+              disabled={busy}
+              className="border border-win-border bg-win-select px-3 py-0.5 text-[11px] font-bold text-win-white hover:opacity-90 disabled:cursor-default disabled:opacity-50"
             >
-              OK
+              {busy ? "Molimo sačekajte..." : confirmLabel}
             </button>
           </div>
         </div>
