@@ -5,6 +5,7 @@ export default function NajavaConfirmModal({
   title = "Potvrda izdavanja naloga",
   question = "Da li ste sigurni da želite izdati nalog za ovu najavu?",
   confirmLabel = "OK",
+  cancelLabel = "Odustani",
   busy = false,
 }) {
   return (
@@ -43,7 +44,7 @@ export default function NajavaConfirmModal({
               disabled={busy}
               className="win-btn"
             >
-              Odustani
+              {cancelLabel}
             </button>
             <button
               type="button"

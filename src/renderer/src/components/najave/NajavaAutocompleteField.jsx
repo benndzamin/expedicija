@@ -9,6 +9,7 @@ export default function NajavaAutocompleteField({
   najaveLoaded,
   kupci,
   kupciLoaded,
+  title,
 }) {
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState(false);
@@ -55,6 +56,7 @@ export default function NajavaAutocompleteField({
           }, 150)
         }
         disabled={!enabled}
+        title={title}
         placeholder={enabled ? "Pretraži kupca/najavu po firmi..." : ""}
         className="win-input w-full disabled:opacity-60"
       />

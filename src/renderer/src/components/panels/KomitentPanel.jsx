@@ -17,6 +17,7 @@ export default function KomitentPanel({
   kupci,
   kupciLoaded,
   onFieldChange,
+  firmaZakljucana,
 }) {
   return (
     <GroupBox label="Komitent-kupac">
@@ -28,7 +29,12 @@ export default function KomitentPanel({
               value={nalog.firma_kupac}
               onSelect={onSelectFirmaMatch}
               onHoverItem={onHoverFirmaMatch}
-              enabled={najaveEnabled}
+              enabled={najaveEnabled && !firmaZakljucana}
+              title={
+                firmaZakljucana
+                  ? "Najava učitana QR kodom - firma se ne može mijenjati"
+                  : undefined
+              }
               najave={pendingNajave}
               najaveLoaded={najaveLoaded}
               kupci={kupci}

@@ -10,6 +10,7 @@ import OperaterPanel from "../components/panels/OperaterPanel";
 export default function NalogZaOtpremuScreen({
   nalog,
   onOpenNajave,
+  onOpenQrScanner,
   onSelectFirmaMatch,
   onHoverFirmaMatch,
   najaveEnabled,
@@ -20,6 +21,7 @@ export default function NalogZaOtpremuScreen({
   onRobaChange,
   allowedArtikli,
   onFieldChange,
+  firmaZakljucana,
 }) {
   return (
     <div className="grid grid-cols-12 gap-1.5 auto-rows-min">
@@ -27,6 +29,7 @@ export default function NalogZaOtpremuScreen({
         <NalogHeaderPanel
           nalog={nalog}
           onOpenNajave={onOpenNajave}
+          onOpenQrScanner={onOpenQrScanner}
           najaveEnabled={najaveEnabled}
           onFieldChange={onFieldChange}
         />
@@ -46,6 +49,7 @@ export default function NalogZaOtpremuScreen({
           kupci={kupci}
           kupciLoaded={kupciLoaded}
           onFieldChange={onFieldChange}
+          firmaZakljucana={firmaZakljucana}
         />
       </div>
 

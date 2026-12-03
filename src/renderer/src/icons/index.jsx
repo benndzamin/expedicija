@@ -14,6 +14,7 @@ import {
   Settings,
   BarChart3,
   List,
+  ScanLine,
 } from "lucide-react";
 
 export const ICONS = {
@@ -32,6 +33,7 @@ export const ICONS = {
   settings: Settings,
   barChart: BarChart3,
   list: List,
+  scanLine: ScanLine,
 };
 
 export const MENU_ICONS = [Database, List, BarChart3, Settings];

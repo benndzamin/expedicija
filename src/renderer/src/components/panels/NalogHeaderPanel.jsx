@@ -9,6 +9,7 @@ import { ICONS } from "../../icons";
 export default function NalogHeaderPanel({
   nalog,
   onOpenNajave,
+  onOpenQrScanner,
   najaveEnabled,
   onFieldChange,
 }) {
@@ -38,6 +39,13 @@ export default function NalogHeaderPanel({
             label="NAJAVE"
             onClick={onOpenNajave}
             disabled={!najaveEnabled}
+          />
+          <ToolButton
+            icon={ICONS.scanLine}
+            label="SKENIRAJ QR"
+            onClick={onOpenQrScanner}
+            disabled={!najaveEnabled}
+            title="Skeniraj QR kod najave web kamerom"
           />
         </div>
       </div>
